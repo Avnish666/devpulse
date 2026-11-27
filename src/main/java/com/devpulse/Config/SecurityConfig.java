@@ -22,40 +22,48 @@ public class SecurityConfig {
     private final OAuth2LoginSuccessHandler successHandler;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    @Bean
-    public SecurityFilterChain securityFilterChain(
-            HttpSecurity http)
-            throws Exception {
+@Bean
+public SecurityFilterChain securityFilterChain(
+        HttpSecurity http) throws Exception {
 
-        http
-                .cors(cors -> {})
-                .csrf(csrf -> csrf.disable())
+    http
+        .cors(cors -> {})
+        .csrf(csrf -> csrf.disable())
 
-                .sessionManagement(session ->
-                        session.sessionCreationPolicy(
-                                SessionCreationPolicy.STATELESS))
+        .sessionManagement(session ->
+            session.sessionCreationPolicy(
+                SessionCreationPolicy.STATELESS))
 
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(
-                                "/login/**",
-                                "/oauth2/**",
-                                "/ws/**",
-                                "/webhook/**",
-                                "/topic/**",
-                                "/app/**"
-                        )
-                        .permitAll()
-                        .anyRequest()
-                        .authenticated())
+        .exceptionHandling(exception ->
+            exception.authenticationEntryPoint(
+                (request, response, authException) -> {
+                    response.setStatus(
+                        HttpServletResponse.SC_UNAUTHORIZED);
+                }
+            )
+        )
 
-                .oauth2Login(oauth ->
-                        oauth.successHandler(successHandler))
+        .authorizeHttpRequests(auth -> auth
+            .requestMatchers(
+                "/login/**",
+                "/oauth2/**",
+                "/ws/**",
+                "/webhook/**",
+                "/topic/**",
+                "/app/**"
+            )
+            .permitAll()
+            .anyRequest()
+            .authenticated())
 
-                .addFilterBefore(
-                        jwtAuthenticationFilter,
-                        UsernamePasswordAuthenticationFilter.class
-                );
+        .oauth2Login(oauth ->
+            oauth.successHandler(successHandler))
 
-        return http.build();
-    }
+        .addFilterBefore(
+            jwtAuthenticationFilter,
+            UsernamePasswordAuthenticationFilter.class
+        );
+
+    return http.build();
+}
 }
