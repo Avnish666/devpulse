@@ -2,6 +2,7 @@ package com.devpulse.Config;
 
 import com.devpulse.Security.JwtAuthenticationFilter;
 import com.devpulse.Security.OAuth2LoginSuccessHandler;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
