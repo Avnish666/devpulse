@@ -72,6 +72,10 @@ controls:
       - id: DEVPULSE.CTL02.AR02
         text: GitHub access tokens MUST NOT be exposed in application logs.
         applicability: [backend]
+        
+      - id: DEVPULSE.CTL02.AR03
+        text: A configured secret scan of available Git history MUST complete without reporting potential credential exposures.
+        applicability: [development]
   - id: DEVPULSE.CTL03
     title: User Data Isolation
     objective: Prevent unauthorized access to private user data.
