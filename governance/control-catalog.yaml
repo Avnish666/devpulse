@@ -72,7 +72,7 @@ controls:
       - id: DEVPULSE.CTL02.AR02
         text: GitHub access tokens MUST NOT be exposed in application logs.
         applicability: [backend]
-        
+
       - id: DEVPULSE.CTL02.AR03
         text: A configured secret scan of available Git history MUST complete without reporting potential credential exposures.
         applicability: [development]
@@ -89,10 +89,6 @@ controls:
       - id: DEVPULSE.CTL03.AR02
         text: Requests for another user's private data MUST be rejected unless explicitly authorized.
         applicability: [backend]
-
-      - id: DEVPULSE.CTL02.AR03
-        text: A configured secret scan of available Git history MUST complete without reporting potential credential exposures.
-        applicability: [development]
   - id: DEVPULSE.CTL04
     title: Cache Security
     objective: Protect cached analytics data from unauthorized access.
