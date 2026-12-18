@@ -4,7 +4,7 @@ metadata:
   id: DEVPULSE
   type: ControlCatalog
   gemara-version: "1.6.0"
-  version: "0.1.0"
+  version: "0.2.0"
   description: >
     Security controls for the DevPulse GitHub
     analytics platform.
@@ -85,6 +85,10 @@ controls:
       - id: DEVPULSE.CTL03.AR02
         text: Requests for another user's private data MUST be rejected unless explicitly authorized.
         applicability: [backend]
+
+      - id: DEVPULSE.CTL02.AR03
+        text: A configured secret scan of available Git history MUST complete without reporting potential credential exposures.
+        applicability: [development]
   - id: DEVPULSE.CTL04
     title: Cache Security
     objective: Protect cached analytics data from unauthorized access.

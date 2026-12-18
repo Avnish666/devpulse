@@ -34,3 +34,7 @@ build/
 
 ### VS Code ###
 .vscode/
+.venv/
+__pycache__/
+governance/evidence/
+governance/evaluation-log.json

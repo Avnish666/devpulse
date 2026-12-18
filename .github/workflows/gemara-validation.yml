@@ -1,0 +1,74 @@
+name: Gemara Governance Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  governance:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Go
+        uses: actions/setup-go@v6
+        with:
+          go-version: '1.25.x'
+          cache: false
+
+      - name: Install CUE and Gitleaks
+        run: |
+          go install cuelang.org/go/cmd/cue@v0.15.4
+          go install github.com/zricethezav/gitleaks/v8@v8.30.1
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: pip install -r governance/requirements.txt
+
+      - name: Validate control catalog
+        run: |
+          cue vet -c -d '#ControlCatalog' \
+            github.com/gemaraproj/gemara@v1.6.0 \
+            governance/control-catalog.yaml
+
+      - name: Run secret scanning
+        run: python governance/run_gitleaks.py
+
+      - name: Generate evaluation log
+        run: python governance/generate_evaluation.py
+
+      - name: Validate evaluation log
+        run: |
+          cue vet -c -d '#EvaluationLog' \
+            github.com/gemaraproj/gemara@v1.6.0 \
+            governance/evaluation-log.json
+
+      - name: Upload sanitized evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemara-governance-report
+          path: |
+            governance/evidence/gitleaks-summary.json
+            governance/evaluation-log.json
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Check secret scan result
+        run: |
+          python -c "import json, sys; r=json.load(open('governance/evidence/gitleaks-summary.json')); sys.exit(0 if r['result']=='Passed' else 1)"
